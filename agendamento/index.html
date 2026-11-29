@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agendamento online | Studio Aurora</title>
+<meta name="description" content="Escolha o serviço e  horário">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Studio Aurora">
+<meta property="og:title" content="Agendamento">
+<meta property="og:description" content="Escolha o serviço e  horário">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3eef5;--card:#fff;--ink:#241530;--muted:#6f6279;--line:#e3d9e8;--brand:#2a1233;--accent:#c93d86;--on-accent:#fff;--bot:#fff;--me:#2a1233;--on-me:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#150b1b;--card:#22112c;--ink:#f3eaf7;--muted:#b3a3bd;--line:#3a2547;--brand:#150b1b;--accent:#de87b4;--on-accent:#2a1233;--bot:#2e1a3a;--me:#c93d86;--on-me:#fff}}
+:root[data-theme="dark"]{--bg:#150b1b;--card:#22112c;--ink:#f3eaf7;--muted:#b3a3bd;--line:#3a2547;--brand:#150b1b;--accent:#de87b4;--on-accent:#2a1233;--bot:#2e1a3a;--me:#c93d86;--on-me:#fff}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 1rem/1.5 "DM Sans",system-ui,sans-serif;display:flex;justify-content:center}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.app{width:100%;max-width:520px;height:100%;display:flex;flex-direction:column;background:var(--card);border-inline:1px solid var(--line)}
+header{background:var(--brand);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:12px}
+.av{width:42px;height:42px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font:1.3rem "DM Serif Display",Georgia,serif}
+header h1{font:1.25rem "DM Serif Display",Georgia,serif;margin:0;font-weight:400}
+header small{opacity:.75;display:block}
+#log{flex:1;overflow-y:auto;padding:18px 14px;display:flex;flex-direction:column;gap:10px;background-color:var(--bg);background-image:linear-gradient(var(--veu,rgba(243,238,245,.3)),var(--veu,rgba(243,238,245,.3))),var(--foto,none);background-size:cover;background-position:center}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #log{--veu:rgba(21,11,27,.3)}}
+:root[data-theme="dark"] #log{--veu:rgba(21,11,27,.3)}
+.m{max-width:84%;padding:10px 14px;border-radius:16px;white-space:pre-line;word-wrap:break-word}
+.m.b{background:var(--bot);border:1px solid var(--line);border-bottom-left-radius:4px;align-self:flex-start}
+.m.u{background:var(--me);color:var(--on-me);border-bottom-right-radius:4px;align-self:flex-end}
+.typing{display:flex;gap:4px;padding:14px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:bl 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes bl{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-self:flex-start;max-width:100%}
+.chip{font:inherit;font-weight:500;background:var(--card);color:var(--ink);border:1.5px solid var(--accent);border-radius:99px;padding:8px 14px;cursor:pointer}
+.chip:hover{background:var(--accent);color:var(--on-accent)}
+.chip small{color:var(--muted);margin-left:6px}
+.chip:hover small{color:inherit}
+.ticket{align-self:stretch;background:var(--card);border:1.5px dashed var(--accent);border-radius:14px;padding:16px}
+.ticket h2{font:1.3rem "DM Serif Display",Georgia,serif;font-weight:400;margin:0 0 8px}
+.ticket dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 14px}
+.ticket dt{color:var(--muted)}.ticket dd{margin:0;font-weight:500}
+.go{display:inline-block;margin-top:14px;background:var(--accent);color:var(--on-accent);font-weight:700;text-decoration:none;padding:11px 18px;border-radius:10px}
+form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line);background:var(--card)}
+input{flex:1;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:11px 16px;min-width:0}
+button.send{font:inherit;font-weight:700;background:var(--accent);color:var(--on-accent);border:0;border-radius:99px;padding:0 20px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.typing i{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="av" id="av"></div>
+    <div><h1 id="nome"></h1><small>Assistente de agendamento</small></div>
+  </header>
+  <div id="log" role="log" aria-live="polite"></div>
+  <form id="f" autocomplete="off">
+    <input id="in" aria-label="Escreva sua mensagem" placeholder="Escreva aqui ou escolha uma opção">
+    <button class="send" type="submit">Enviar</button>
+  </form>
+</div>
+
+<script>
+/* EDITE AQUI: dados do salão */
+const CONFIG = {
+  salao: "Studio Aurora",
+  whatsapp: "098999663398",
+  endereco: "Rua Augusta, 000, Consolação, São Paulo",
+  abre: 9, fecha: 19, passo: 30,
+  fechado: [0],
+  diasPraFrente: 10,
+  servicos: [{"n":"Corte feminino","min":60,"p":90},{"n":"Escova","min":45,"p":60},{"n":"Manicure","min":45,"p":40}],
+  profs: ["Camila","Rafael","Bia"],
+  excecoes: {"fechados":{},"especiais":{},"folgas":{}},
+  planilhaUrl: "https://script.google.com/macros/s/AKfycbxjmTaAdPNjFoOTzMtN7vVO36clBfgtfM7JrLzhNv-ZO2DaWfbOz09W6t8rglISrUGqkA/exec",
+  zaps: {},
+  aviso: "",
+  promocao: ""
+};
+
+const $ = id => document.getElementById(id);
+const log = $("log"), inp = $("in");
+const S = {};            // escolhas do cliente
+const reservas = [];     // agendamentos feitos nesta sessão
+let espera = null;       // "nome" | "tel" | null
+const brl = v => "R$ " + v.toLocaleString("pt-BR");
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+function scroll(){ log.scrollTop = log.scrollHeight; }
+function msg(t, c){ const e = document.createElement("div"); e.className = "m " + c; e.textContent = t; log.appendChild(e); scroll(); }
+async function bot(t){
+  const d = document.createElement("div"); d.className = "m b typing"; d.innerHTML = "<i></i><i></i><i></i>";
+  log.appendChild(d); scroll(); await wait(450 + Math.min(t.length * 7, 700)); d.remove(); msg(t, "b");
+}
+function chips(opts){
+  return new Promise(res => {
+    const box = document.createElement("div"); box.className = "chips";
+    opts.forEach(o => {
+      const b = document.createElement("button"); b.className = "chip"; b.type = "button";
+      b.textContent = o.t;
+      if (o.s){ const s = document.createElement("small"); s.textContent = o.s; b.appendChild(s); }
+      b.onclick = () => { box.remove(); msg(o.t, "u"); res(o.v); };
+      box.appendChild(b);
+    });
+    log.appendChild(box); scroll();
+  });
+}
+
+/* disponibilidade: horários simulados. Troque por sua agenda real (Google Agenda, planilha, API). */
+const AG = {fechados:{}, especiais:{}, folgas:{}, ocupados:[], aviso:"", promocao:"", feriadosBR:{}, srv:false};
+let agOk = true;
+const iso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const mins = h => +h.slice(0, 2) * 60 + +h.slice(3, 5);
+function mesclar(x){
+  if (!x) return;
+  Object.assign(AG.fechados, x.fechados || {});
+  Object.assign(AG.especiais, x.especiais || {});
+  for (const p in (x.folgas || {})) AG.folgas[p] = (AG.folgas[p] || []).concat(x.folgas[p]);
+  AG.ocupados = AG.ocupados.concat(x.ocupados || []);
+  if ("promocao" in x){ AG.srv = true; AG.aviso = x.aviso || ""; AG.promocao = x.promocao || ""; }
+  Object.assign(AG.feriadosBR, x.feriadosBR || {});
+}
+function zerar(){ AG.fechados = {}; AG.especiais = {}; AG.folgas = {}; AG.ocupados = []; AG.srv = false; AG.aviso = ""; AG.promocao = ""; AG.feriadosBR = {}; mesclar(CONFIG.excecoes); }
+const aviso = () => AG.srv ? AG.aviso : (CONFIG.aviso || "");
+const promo = () => AG.srv ? AG.promocao : (CONFIG.promocao || "");
+zerar();
+async function carregar(){
+  if (!CONFIG.planilhaUrl) return;
+  try {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 8000);
+    const r = await fetch(CONFIG.planilhaUrl + "?acao=dados", {signal: c.signal}); clearTimeout(t);
+    const j = await r.json(); zerar(); mesclar(j); agOk = true;
+  } catch(e){ agOk = false; }
+}
+async function registrar(){
+  if (!CONFIG.planilhaUrl) return "sem";
+  try {
+    const r = await fetch(CONFIG.planilhaUrl, {method:"POST", body: JSON.stringify({dia:iso(S.data), hora:S.hora, min:S.serv.min, prof:S.profFinal, servico:S.serv.n, cliente:S.nome})});
+    return (await r.json()).ok ? "ok" : "ocupado";
+  } catch(e){ return "erro"; }
+}
+function hash(s){ let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; }
+function ocupado(p, dia, ini){
+  if ((AG.folgas[p] || []).includes(dia)) return true;
+  const fim = ini + S.serv.min;
+  const choca = b => b.prof === p && b.dia === dia && ini < mins(b.hora) + (b.min || 30) && mins(b.hora) < fim;
+  if (AG.ocupados.some(choca) || reservas.some(choca)) return true;
+  return !!CONFIG.simular && hash(p + dia + ini) % 4 === 0;
+}
+function livres(dia){
+  if (dia in AG.fechados) return [];
+  const [yy, mm, dd] = dia.split("-").map(Number);
+  if (CONFIG.fechado.includes(new Date(yy, mm - 1, dd).getDay()) && !AG.especiais[dia]) return [];
+  const e = AG.especiais[dia], abre = e ? e.abre : CONFIG.abre, fecha = e ? e.fecha : CONFIG.fecha;
+  const out = [], agora = new Date(), hoje = iso(agora) === dia;
+  for (let m = abre * 60; m + S.serv.min <= fecha * 60; m += CONFIG.passo){
+    const hora = String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+    if (hoje && m <= agora.getHours() * 60 + agora.getMinutes() + 30) continue;
+    const ps = S.prof === "Qualquer" ? CONFIG.profs : [S.prof];
+    const p = ps.find(x => !ocupado(x, dia, m));
+    if (p) out.push({hora, p});
+  }
+  return out;
+}
+
+function linkZap(rotulo, texto, num){
+  const box = document.createElement("div"); box.className = "chips";
+  const a = document.createElement("a"); a.className = "go"; a.target = "_blank"; a.rel = "noopener"; a.style.marginTop = "0";
+  a.href = "https://wa.me/" + (num || CONFIG.whatsapp) + "?text=" + encodeURIComponent(texto); a.textContent = rotulo;
+  box.appendChild(a); log.appendChild(box); scroll();
+}
+async function falar(texto){
+  await bot("Claro! Toque no botão para falar com o salão pelo WhatsApp.");
+  linkZap("Falar com o salão no WhatsApp", texto);
+  return menu();
+}
+async function menu(){
+  const op = [{t:"Agendar horário", v:"ag"},{t:"Serviços e preços", v:"sv"},{t:"Endereço e horários", v:"en"}];
+  if (promo()) op.splice(1, 0, {t:"Promoções", v:"pr"});
+  op.push({t:"Falar com o salão", v:"fa"});
+  const v = await chips(op);
+  if (v === "ag") return servico();
+  if (v === "sv") return precos();
+  if (v === "pr"){ await bot(promo()); return menu(); }
+  if (v === "fa") return falar("Olá! Gostaria de falar com o salão.");
+  return endereco();
+}
+async function precos(){
+  await bot(CONFIG.servicos.map(s => `${s.n}: ${brl(s.p)} (${s.min} min)`).join("\n"));
+  await bot("Quer agendar algum deles?");
+  return menu();
+}
+async function endereco(){
+  await bot(`Ficamos em ${CONFIG.endereco}.\nAtendemos de segunda a sábado, das ${CONFIG.abre}h às ${CONFIG.fecha}h.`);
+  await bot("Posso ajudar com mais alguma coisa?");
+  return menu();
+}
+async function servico(){
+  await bot("Qual serviço você quer fazer?");
+  S.serv = await chips(CONFIG.servicos.map(s => ({t:s.n, s:`${s.min} min · ${brl(s.p)}`, v:s})));
+  return prof();
+}
+async function prof(){
+  await bot("Tem preferência de profissional?");
+  const p = await chips([{t:"Sem preferência", v:"Qualquer"}, ...CONFIG.profs.map(x => ({t:x, v:x}))]);
+  S.prof = p; return data();
+}
+function pedirData(){
+  return new Promise(res => {
+    const box = document.createElement("div"); box.className = "chips";
+    const i = document.createElement("input"); i.type = "date"; i.setAttribute("aria-label", "Escolha a data");
+    const max = new Date(); max.setDate(max.getDate() + 90);
+    i.min = iso(new Date()); i.max = iso(max);
+    i.style.cssText = "font:inherit;padding:8px 12px;border:1.5px solid var(--accent);border-radius:10px;background:var(--card);color:var(--ink);color-scheme:light dark";
+    const ok = document.createElement("button"); ok.type = "button"; ok.className = "chip"; ok.textContent = "Ver horários";
+    const vo = document.createElement("button"); vo.type = "button"; vo.className = "chip"; vo.textContent = "Voltar";
+    ok.onclick = () => {
+      if (!i.value) return;
+      const [y, m, d] = i.value.split("-").map(Number), dt = new Date(y, m - 1, d);
+      box.remove(); msg(dt.toLocaleDateString("pt-BR", {weekday:"long", day:"2-digit", month:"long"}), "u"); res(dt);
+    };
+    vo.onclick = () => { box.remove(); msg("Voltar", "u"); res(null); };
+    box.append(i, ok, vo); log.appendChild(box); scroll();
+  });
+}
+function motivoSemHorario(d){
+  const k = iso(d), f = d.toLocaleDateString("pt-BR", {day:"2-digit", month:"2-digit"});
+  if (k in AG.fechados) return "Não atendemos em " + f + " (" + AG.fechados[k] + ").";
+  if (S.prof !== "Qualquer" && (AG.folgas[S.prof] || []).includes(k)) return S.prof + " não atende em " + f + ".";
+  if (CONFIG.fechado.includes(d.getDay()) && !AG.especiais[k]) return "O salão não abre nesse dia da semana.";
+  return "Não há horários livres em " + f + " para esse serviço.";
+}
+async function outraData(){
+  await bot("Escolha a data que você prefere:");
+  while (true){
+    const dt = await pedirData();
+    if (!dt) return null;
+    if (livres(iso(dt)).length) return dt;
+    await bot(motivoSemHorario(dt) + " Escolha outra data.");
+    linkZap("Pedir encaixe nesse dia no WhatsApp", "Olá! Gostaria de pedir um encaixe em " + dt.toLocaleDateString("pt-BR") + " para " + S.serv.n + (S.prof === "Qualquer" ? "" : " com " + S.prof) + ". Podem verificar?", (CONFIG.zaps && CONFIG.zaps[S.prof]) || "");
+  }
+}
+async function data(){
+  await carregar();
+  if (!agOk) await bot("Não consegui conferir a agenda agora. Os horários podem estar desatualizados, e o salão confirma tudo pelo WhatsApp.");
+  const fe = [], fo = [];
+  for (let i = 0; i < 14; i++){
+    const d = new Date(); d.setDate(d.getDate() + i);
+    const k = iso(d), f = d.toLocaleDateString("pt-BR", {day:"2-digit", month:"2-digit"});
+    if (k in AG.fechados) fe.push(f + " (" + AG.fechados[k] + ")");
+    if (S.prof !== "Qualquer" && (AG.folgas[S.prof] || []).includes(k)) fo.push(f);
+  }
+  if (fe.length) await bot("Não atendemos em: " + fe.join(", ") + ".");
+  if (fo.length) await bot(S.prof + " não atende em: " + fo.join(", ") + ".");
+  await bot("Para qual dia?");
+  const dias = [];
+  for (let i = 0; dias.length < CONFIG.diasPraFrente && i < 30; i++){
+    const d = new Date(); d.setDate(d.getDate() + i);
+    if (CONFIG.fechado.includes(d.getDay()) && !AG.especiais[iso(d)]) continue;
+    if (livres(iso(d)).length) dias.push({t: i === 0 ? "Hoje" : i === 1 ? "Amanhã" : d.toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit"}), v:d});
+  }
+  if (!dias.length){
+    await bot("Não há horários livres " + (S.prof === "Qualquer" ? "" : "com " + S.prof + " ") + "nos próximos dias.");
+    linkZap("Falar com o salão no WhatsApp", "Olá! Não encontrei horário para " + S.serv.n + (S.prof === "Qualquer" ? "" : " com " + S.prof) + ". Podem me ajudar?");
+    const v = await chips([{t:"Escolher outro profissional", v:1},{t:"Escolher outra data", v:2},{t:"Voltar ao início", v:0}]);
+    if (v === 2){ const dt = await outraData(); if (dt){ S.data = dt; return hora(); } return menu(); }
+    return v ? prof() : menu();
+  }
+  let esc;
+  do {
+    esc = await chips([...dias, {t:"Escolher outra data", v:"outra"}]);
+    if (esc === "outra") esc = await outraData();
+  } while (!esc);
+  S.data = esc;
+  return hora();
+}
+async function hora(){
+  const dia = iso(S.data), ls = livres(dia);
+  if ((dia in AG.feriadosBR) && !(dia in AG.fechados)) await bot("Esse dia é feriado (" + AG.feriadosBR[dia] + "). O pedido fica sujeito à confirmação do salão.");
+  await bot("Estes são os horários livres:");
+  linkZap("Quer outro horário? Peça um encaixe no WhatsApp", "Olá! Gostaria de pedir um encaixe em " + S.data.toLocaleDateString("pt-BR") + " para " + S.serv.n + (S.prof === "Qualquer" ? "" : " com " + S.prof) + ". Podem verificar?", (CONFIG.zaps && CONFIG.zaps[S.prof]) || "");
+  const h = await chips([...ls.map(l => ({t:l.hora, v:l})), {t:"Outro dia", v:null}]);
+  if (!h) return data();
+  S.hora = h.hora; S.profFinal = h.p;
+  await bot("Perfeito. Qual é o seu nome?");
+  espera = "nome"; inp.focus();
+}
+async function pedirTel(){
+  await bot(`Prazer, ${S.nome}! Qual é o seu WhatsApp com DDD?`);
+  espera = "tel";
+}
+async function resumo(){
+  const dt = S.data.toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"long"});
+  await bot(`Confira seu agendamento:\n${S.serv.n} com ${S.profFinal}\n${dt}, às ${S.hora}\nValor: ${brl(S.serv.p)}`);
+  const v = await chips([{t:"Confirmar", v:"ok"},{t:"Mudar horário", v:"mh"},{t:"Cancelar", v:"no"}]);
+  if (v === "mh") return data();
+  if (v === "no"){ await bot("Tudo bem, nada foi agendado. Quando quiser, é só voltar."); return menu(); }
+  const st = await registrar();
+  if (st === "ocupado"){
+    await bot("Esse horário acabou de ser ocupado por outra pessoa. Vamos escolher outro?");
+    return data();
+  }
+  if (st === "erro") await bot("Não consegui reservar o horário agora. Você ainda pode enviar o pedido pelo WhatsApp, e o salão confirma se está livre.");
+  return confirmar(dt, st);
+}
+async function confirmar(dt, st){
+  reservas.push({prof:S.profFinal, dia:iso(S.data), hora:S.hora, min:S.serv.min});
+  const dest = (CONFIG.zaps && CONFIG.zaps[S.profFinal]) ? S.profFinal : "o salão";
+  await bot(st === "ok" ? "Reservei o horário para você! Para " + dest + " confirmar, toque no botão abaixo e envie o pedido pelo WhatsApp." : "Quase lá! Falta só enviar seu pedido pelo WhatsApp para " + dest + ". Toque no botão abaixo.");
+  const t = document.createElement("div"); t.className = "ticket";
+  const h = document.createElement("h2"); h.textContent = CONFIG.salao; t.appendChild(h);
+  const dl = document.createElement("dl");
+  [["Cliente",S.nome],["Serviço",S.serv.n],["Profissional",S.profFinal],["Data",dt],["Horário",S.hora],["Valor",brl(S.serv.p)]].forEach(([k,v]) => {
+    const a = document.createElement("dt"); a.textContent = k; const b = document.createElement("dd"); b.textContent = v; dl.append(a,b);
+  });
+  t.appendChild(dl);
+  const texto = `Olá! Gostaria de agendar um horário no ${CONFIG.salao}:\n${S.serv.n} com ${S.profFinal}, ${dt} às ${S.hora}.\nNome: ${S.nome}`;
+  const a = document.createElement("a"); a.className = "go"; a.target = "_blank"; a.rel = "noopener";
+  a.href = "https://wa.me/" + ((CONFIG.zaps && CONFIG.zaps[S.profFinal]) || CONFIG.whatsapp) + "?text=" + encodeURIComponent(texto);
+  a.textContent = "Enviar pedido no WhatsApp" + (dest === "o salão" ? " do salão" : " de " + dest); t.appendChild(a);
+  log.appendChild(t); scroll();
+  await bot("Assim que você enviar, " + dest + " confirma o seu horário por lá. Se algo mudar, a gente fala com você pelo WhatsApp. Até breve!");
+  return menu();
+}
+
+/* respostas a perguntas digitadas */
+async function livre(t){
+  const x = t.toLowerCase();
+  if (/pre[cç]o|valor|quanto/.test(x)) return precos();
+  if (/endere[cç]o|onde|hor[aá]rio de|funciona|abre/.test(x)) return endereco();
+  if (/agend|marcar|hor[aá]rio|reserv/.test(x)) return servico();
+  await bot("Não entendi bem. Escolha uma das opções para continuar.");
+  return menu();
+}
+$("f").addEventListener("submit", async e => {
+  e.preventDefault();
+  const t = inp.value.trim(); if (!t) return; inp.value = ""; msg(t, "u");
+  if (espera === "nome"){
+    if (t.length < 2) return bot("Pode me dizer seu nome?");
+    S.nome = t.split(" ")[0]; espera = null; return resumo();
+  }
+  if (espera === "tel"){
+    const n = t.replace(/\D/g, "");
+    if (n.length < 10 || n.length > 13) return bot("Esse número parece incompleto. Envie com DDD, por exemplo 11 99999-9999.");
+    S.tel = t; espera = null; return resumo();
+  }
+  return livre(t);
+});
+
+$("nome").textContent = CONFIG.salao;
+$("av").textContent = CONFIG.salao.charAt(0);
+document.title = "Agendamento online | " + CONFIG.salao;
+(async () => {
+  const ld = carregar();
+  await bot(`Oi! Eu sou a assistente do ${CONFIG.salao}. Agendo seu horário em poucos toques.`);
+  await ld;
+  if (aviso()) await bot("Aviso do salão: " + aviso());
+  if (promo()) await bot("Promoção: " + promo());
+  menu();
+})();
+</script>
+</body>
+</html>
