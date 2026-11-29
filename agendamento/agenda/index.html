@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2a1233">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Agenda">
+<title>Agenda dos funcionários</title>
+<style>
+:root{--bg:#f3eef5;--card:#fff;--ink:#241530;--muted:#6f6279;--line:#e3d9e8;--accent:#c93d86;--on:#fff;--warn:#e08a00}
+@media (prefers-color-scheme:dark){:root{--bg:#150b1b;--card:#22112c;--ink:#f3eaf7;--muted:#b3a3bd;--line:#3a2547;--accent:#ea6fb0;--on:#2a1233;--warn:#ffb84d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.5 system-ui,sans-serif}
+main{max-width:680px;margin:0 auto;padding:18px 14px 60px}
+h1{font:700 1.5rem/1.2 Georgia,serif;margin:0 0 10px}
+h2{font-size:1.1rem;margin:20px 0 8px}h2::first-letter,.mes strong::first-letter{text-transform:uppercase}
+h3{font-size:1rem;margin:16px 0 6px}
+input,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+button{font:inherit;font-weight:600;background:var(--accent);color:var(--on);border:0;border-radius:10px;padding:9px 16px;cursor:pointer}
+button.sec{background:transparent;color:var(--ink);border:1.5px solid var(--accent)}
+.muted,#st,#st2,.leg{color:var(--muted);font-size:.9rem}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tabs button{flex:1;background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.tabs button.on{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.mes{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.mes strong{flex:1;text-align:center}
+.grade{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.sem{text-align:center;font-size:.78rem;color:var(--muted)}
+.cel{position:relative;aspect-ratio:1;padding:2px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;font-weight:500;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.cel.hoje{border:2px solid var(--accent)}
+.cel.sel{outline:3px solid var(--accent);outline-offset:1px}
+.cel.fech{background:var(--line);color:var(--muted);text-decoration:line-through}
+.cel.fer::after{content:"";position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:var(--warn)}
+.qtd{position:absolute;bottom:3px;background:var(--accent);color:var(--on);border-radius:99px;font-size:.72rem;font-weight:700;min-width:20px;padding:0 5px}
+.leg{margin:8px 0 0}
+.aviso{background:var(--card);border-left:4px solid var(--warn);border-radius:6px;padding:8px 12px;margin:8px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;display:grid;gap:4px}
+.card.off{opacity:.55}
+.tag{font-style:normal;font-size:.82rem;font-weight:700;border-radius:99px;padding:2px 10px;justify-self:start}
+.tag.pen{background:#f6dfa0;color:#4a3600}.tag.ok{background:#bfe8cf;color:#0b3a1f}.tag.c{background:#ddd;color:#333}
+.acts{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+label{display:block;font-size:.92rem;color:var(--muted);margin:14px 0 4px}
+#login{max-width:340px;margin:12vh auto 0;text-align:center}
+#login input{margin:12px 0}
+#erro{color:#d33;min-height:1.4em}
+</style>
+</head>
+<body>
+<main>
+  <section id="login">
+    <h1 id="titulo"></h1>
+    <p class="muted">Digite a senha da agenda</p>
+    <form id="f"><input id="pin" type="password" autocomplete="current-password" aria-label="Senha da agenda"><button type="submit">Entrar</button></form>
+    <p id="erro" role="alert"></p>
+  </section>
+  <section id="painel" hidden>
+    <h1 id="titulo2"></h1>
+    <div class="tabs"><button id="t1" class="on">Agenda</button><button id="t2">Avisos e promoções</button></div>
+    <div id="v1">
+      <div class="mes"><button class="sec" id="mant" aria-label="Mês anterior">‹</button><strong id="mtit"></strong><button class="sec" id="mprox" aria-label="Próximo mês">›</button><button class="sec" id="hoje">Hoje</button></div>
+      <div class="grade" id="grade"></div>
+      <p class="leg">Número = agendamentos no dia · ponto laranja = feriado (o dia continua aberto até você fechar) · riscado = dia fechado</p>
+      <div id="dia"></div>
+      <p id="st"></p>
+      <div class="acts"><button class="sec" id="sair">Sair deste aparelho</button></div>
+    </div>
+    <div id="v2" hidden>
+      <p class="muted">O que você escrever aqui aparece para os clientes no início da conversa do chatbot.</p>
+      <label for="aviso">Aviso do salão (por exemplo, mudança de horário)</label>
+      <input id="aviso" maxlength="200">
+      <label for="promo">Promoção do momento</label>
+      <input id="promo" maxlength="200">
+      <div class="acts"><button id="salvar">Salvar</button></div>
+      <p id="st2"></p>
+    </div>
+  </section>
+</main>
+<script>
+const CONFIG = {"salao":"Studio Aurora","url":"https://script.google.com/macros/s/AKfycbxjmTaAdPNjFoOTzMtN7vVO36clBfgtfM7JrLzhNv-ZO2DaWfbOz09W6t8rglISrUGqkA/exec","profs":["Camila","Rafael","Bia"]};
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const mi=h=>+h.slice(0,2)*60+ +h.slice(3,5);
+const hm=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+const canc=s=>/^cancel/i.test(s),conf=s=>/^confirm/i.test(s);
+let pin="",D={itens:[],fechados:{},feriados:{}},mes=new Date(),sel=iso(new Date()),timer,sujo=false;
+mes.setDate(1);
+try{pin=localStorage.getItem("pin")||""}catch(e){}
+async function chamar(corpo){const r=await fetch(CONFIG.url,{method:"POST",body:JSON.stringify(corpo)});return r.json()}
+function sair(m){pin="";try{localStorage.removeItem("pin")}catch(e){}clearInterval(timer);$("painel").hidden=true;$("login").hidden=false;$("erro").textContent=m||""}
+async function carregar(){
+  $("st").textContent="Atualizando...";
+  try{
+    const j=await chamar({acao:"agenda",pin});
+    if(!j.ok)return sair(j.motivo==="pin"?"Senha incorreta.":"Não foi possível abrir a agenda.");
+    D=j;try{localStorage.setItem("pin",pin)}catch(e){}
+    if(!sujo){$("aviso").value=j.aviso||"";$("promo").value=j.promocao||""}
+    $("st").textContent="Atualizado às "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});grade();detalhe();
+  }catch(e){$("st").textContent="Não consegui conectar. Tente de novo."}
+}
+async function acao(nome,extra){
+  try{const j=await chamar({acao:nome,pin,...extra});if(!j.ok){$("st").textContent="Não foi possível concluir. Atualize a agenda.";return false}}
+  catch(e){$("st").textContent="Sem conexão.";return false}
+  await carregar();return true;
+}
+const contar=k=>D.itens.filter(x=>x.dia===k&&!canc(x.status)).length;
+function grade(){
+  const g=$("grade"),a=mes.getFullYear(),m=mes.getMonth(),hoje=iso(new Date());g.replaceChildren();
+  ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"].forEach(n=>g.append(el("div","sem",n)));
+  $("mtit").textContent=mes.toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
+  for(let i=0;i<new Date(a,m,1).getDay();i++)g.append(el("div"));
+  for(let d=1;d<=new Date(a,m+1,0).getDate();d++){
+    const k=iso(new Date(a,m,d)),n=contar(k),b=el("button","cel"+(k===sel?" sel":"")+(k===hoje?" hoje":"")+(k in D.fechados?" fech":"")+(k in D.feriados?" fer":""));
+    b.append(el("span","",d));if(n)b.append(el("span","qtd",n));
+    b.setAttribute("aria-label",d+" de "+$("mtit").textContent+(n?", "+n+" agendamento(s)":"")+(k in D.feriados?", feriado: "+D.feriados[k]:"")+(k in D.fechados?", dia fechado":""));
+    b.onclick=()=>{sel=k;grade();detalhe()};g.append(b);
+  }
+}
+function detalhe(){
+  const box=$("dia"),[y,m,d]=sel.split("-").map(Number),fechado=sel in D.fechados;box.replaceChildren();
+  box.append(el("h2","",new Date(y,m-1,d).toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"long"})));
+  if(sel in D.feriados)box.append(el("p","aviso","Feriado: "+D.feriados[sel]+(fechado?".":". Este dia continua aberto para agendamentos. Se não quiser atender, feche o dia.")));
+  if(fechado)box.append(el("p","aviso","Dia fechado ("+D.fechados[sel]+"). Os clientes não conseguem agendar por aqui, mas podem pedir encaixe pelo WhatsApp."));
+  const b=el("button",fechado?"":"sec",fechado?"Reabrir este dia":"Fechar este dia para novos agendamentos");
+  b.onclick=()=>{
+    if(fechado)return acao("abrir",{dia:sel});
+    const t=prompt("Motivo para os clientes verem (opcional):",D.feriados[sel]||"");
+    if(t!==null)acao("fechar",{dia:sel,motivo:t.trim()||D.feriados[sel]||"Fechado"});
+  };
+  box.append(b);
+  const del=D.itens.filter(x=>x.dia===sel).sort((a,b)=>a.hora<b.hora?-1:1),vivos=del.filter(x=>!canc(x.status));
+  box.append(el("h3","",vivos.length+(vivos.length===1?" agendamento":" agendamentos")+" neste dia"));
+  [...new Set([...CONFIG.profs,...del.map(x=>x.prof)])].forEach(p=>{
+    const l=del.filter(x=>x.prof===p);if(!l.length)return;
+    box.append(el("h3","",p));
+    l.forEach(x=>{
+      const c=el("div","card"+(canc(x.status)?" off":""));
+      c.append(el("strong","",x.hora+" às "+hm(mi(x.hora)+x.min)),el("span","",x.servico+" · "+x.cliente),
+        el("em","tag "+(canc(x.status)?"c":conf(x.status)?"ok":"pen"),canc(x.status)?"Cancelado":conf(x.status)?"Confirmado":"Pendente"));
+      if(!canc(x.status)){
+        const a=el("div","acts");
+        if(!conf(x.status)){const o=el("button","","Confirmar");o.onclick=()=>acao("status",{linha:x.linha,dia:x.dia,hora:x.hora,cliente:x.cliente,status:"Confirmado"});a.append(o)}
+        const n=el("button","sec","Cancelar");n.onclick=()=>{if(confirm("Cancelar o horário de "+x.cliente+"?"))acao("status",{linha:x.linha,dia:x.dia,hora:x.hora,cliente:x.cliente,status:"Cancelado"})};a.append(n);c.append(a);
+      }
+      box.append(c);
+    });
+  });
+}
+function iniciar(){$("login").hidden=true;$("painel").hidden=false;carregar();clearInterval(timer);timer=setInterval(carregar,60000)}
+function aba(n){$("v1").hidden=n!==1;$("v2").hidden=n!==2;$("t1").classList.toggle("on",n===1);$("t2").classList.toggle("on",n===2)}
+$("titulo").textContent=$("titulo2").textContent="Agenda · "+CONFIG.salao;document.title="Agenda · "+CONFIG.salao;
+$("f").onsubmit=e=>{e.preventDefault();pin=$("pin").value.trim();if(pin)iniciar()};
+$("t1").onclick=()=>aba(1);$("t2").onclick=()=>aba(2);
+$("mant").onclick=()=>{mes.setMonth(mes.getMonth()-1);grade()};
+$("mprox").onclick=()=>{mes.setMonth(mes.getMonth()+1);grade()};
+$("hoje").onclick=()=>{mes=new Date();mes.setDate(1);sel=iso(new Date());grade();detalhe()};
+$("aviso").oninput=$("promo").oninput=()=>{sujo=true};
+$("salvar").onclick=async()=>{
+  $("st2").textContent="Salvando...";
+  const ok=await acao("textos",{aviso:$("aviso").value.trim(),promocao:$("promo").value.trim()});
+  if(ok)sujo=false;$("st2").textContent=ok?"Salvo. Os clientes já veem as mudanças.":"Não consegui salvar. Tente de novo.";
+};
+$("sair").onclick=()=>{if(confirm("Sair e esquecer a senha neste aparelho?"))sair("")};
+if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
+if(pin)iniciar();
+</script>
+</body>
+</html>
