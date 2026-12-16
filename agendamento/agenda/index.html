@@ -53,7 +53,36 @@ label{display:block;font-size:.92rem;color:var(--muted);margin:14px 0 4px}
 </head>
 <body>
 <main>
-  <section id="login">
+  <div id="barra-abas" style="display:flex;gap:8px;margin-bottom:16px;">
+  <button type="button" id="btn-aba-funcionarios">Agenda dos funcionários</button>
+  <button type="button" id="btn-aba-cliente">Marcar horário (Cliente)</button>
+</div>
+
+<section id="aba-cliente" style="display:none;">
+  <h2>Marcar horário</h2>
+  <form id="form-agendamento">
+    <label>
+      Nome do cliente
+      <input type="text" id="nome-cliente" required>
+    </label>
+    <label>
+      Serviço
+      <input type="text" id="servico" required>
+    </label>
+    <label>
+      Data
+      <input type="date" id="data" required>
+    </label>
+    <label>
+      Hora
+      <input type="time" id="hora" required>
+    </label>
+    <button type="submit">Confirmar marcação</button>
+  </form>
+  <div id="lista-horarios"></div>
+</section>
+<div id="aba-funcionarios">
+<section id="login">
     <h1 id="titulo"></h1>
     <p class="muted">Digite a senha da agenda</p>
     <form id="f"><input id="pin" type="password" autocomplete="current-password" aria-label="Senha da agenda"><button type="submit">Entrar</button></form>
